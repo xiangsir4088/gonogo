@@ -1,0 +1,81 @@
+pack: process
+name: 计划性与权限一致性
+description: 检查"谁在什么授权下执行"，以及这次变更是否真的走了该走的路。
+rules:
+  - id: C1-001
+    title: 未指定实施人
+    dimension: process
+    score: 4
+    severity: low
+    when:
+      field: meta.implementer
+      empty: true
+    why: 责任主体缺失，事故复盘时无法定位执行链路。
+    fix: 填写实施人与其对应权限范围。
+
+  - id: C1-002
+    title: 未指定独立复核人
+    dimension: process
+    score: 8
+    severity: medium
+    when:
+      any:
+        - field: meta.reviewer
+          empty: true
+        - field: meta.reviewer_same_as_implementer
+          eq: true
+    why: 变更需要第二双眼睛。实施人自审等于没有复核，而大量低级失误恰恰是"自己看自己"看不出来的。
+    fix: 指定一名非实施人的复核人，并在执行前完成方案复核签字。
+
+  - id: C1-003
+    title: 缺少变更单号（非计划性变更）
+    dimension: process
+    score: 10
+    severity: medium
+    when:
+      field: meta.change_record_id
+      empty: true
+    why: 没有变更单号意味着这次操作不在变更日历内，无法与其他变更做冲突检测，也无法进入审计链路。
+    fix: 在 ITSM 中补建变更单，取得变更单号后再执行。
+
+  - id: C1-004
+    title: 使用特权账号但无提权依据
+    dimension: process
+    score: 12
+    severity: high
+    when:
+      all:
+        - field: operation.elevated_privilege
+          eq: true
+        - field: operation.privilege_justification
+          empty: true
+    why: 特权账号（root / DBA / 域管）的使用必须有可追溯的授权来源，否则权限边界形同虚设。
+    fix: 附上提权单号与有效期；或改用最小权限账号完成同一操作。
+
+  - id: C1-005
+    title: 标记为紧急变更但未说明紧急原因
+    dimension: process
+    score: 8
+    severity: medium
+    when:
+      all:
+        - field: meta.type
+          eq: emergency
+        - field: meta.emergency_reason
+          empty: true
+    why: 紧急变更是绕过正常审批窗口的唯一合法通道，因此它本身需要更强的理由记录，否则会退化成"惯例性紧急"。
+    fix: 写明触发紧急流程的具体事件（故障单号、影响面、不可等待的原因）。
+
+  - id: C1-006
+    title: P0 目标变更但未提供下游依赖方清单
+    dimension: blast
+    score: 10
+    severity: medium
+    when:
+      all:
+        - field: targets.max_criticality
+          in: [P0, P1]
+        - field: deps.count
+          lt: 1
+    why: 高等级目标的变更必须事先知道会牵连谁。缺依赖方清单，就无法通知、无法协同、也无法判断爆炸半径。
+    fix: 列出直接与间接依赖方，标注各自是否有专属验证步骤。

@@ -1,0 +1,71 @@
+# 示例 1：干净方案 —— 预期 APPROVE
+# 低峰窗口、自动化回滚、可量化验证、有快照、有复核人。
+# 这份例子用来证明 GoNoGo 不是"永远在挑刺"的橡皮图章：它敢说"通过"。
+meta:
+  id: CHG-2026-0915-0107
+  title: 订单库报表索引重建（副本节点）
+  type: normal
+  submitted_by: ops.chen
+  implementer: ops.chen
+  reviewer: dba.liu
+  change_record_id: CHG-2026-0915-0107
+
+window:
+  start: "2026-09-15T01:00:00"
+  end: "2026-09-15T04:00:00"
+  declared_start: "2026-09-15T01:00:00"
+  declared_end: "2026-09-15T04:00:00"
+  timezone: Asia/Shanghai
+
+targets:
+  - name: order-db-replica-01
+    kind: database
+    criticality: P2
+    role: replica
+    region: cn-south-1a
+
+deps:
+  - 报表平台
+
+blast:
+  declared: single-instance
+
+data:
+  volume_gb: 800
+  is_stateful: true
+  affects_data_plane: true
+  has_consistency_check: true
+
+operation:
+  description: 在报表副本节点重建索引，重建完成后切换报表查询路由
+  steps:
+    - 记录重建前索引统计信息与行数基线
+    - 在副本执行 CREATE INDEX CONCURRENTLY
+    - 比对索引行数与主库
+    - 切换报表查询路由到副本
+    - 观察 20 分钟并回收旧的统计基线
+  irreversible: false
+  elevated_privilege: false
+  data_snapshot: true
+  estimated_min: 90
+
+verification:
+  method: automated
+  quantifiable: true
+  duration_min: 20
+  steps:
+    - 索引行数与主库逐表比对
+    - 报表关键 SQL P99 与基线对比
+
+rollback:
+  available: true
+  automated: true
+  duration_min: 15
+  trigger: 报表 P99 劣化超过 30%，或索引行数比对不一致 —— 立即回退路由并 DROP INDEX
+
+scheduling:
+  concurrent_changes: []
+  backup_window_overlap: false
+  cross_team_dependency: false
+  cross_team_confirmed: true
+  team_available: true

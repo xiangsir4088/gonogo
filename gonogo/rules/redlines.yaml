@@ -1,0 +1,86 @@
+pack: redlines
+name: 禁飞项
+description: >
+  命中任意一条即拒绝受理（Gate = BLOCK）。禁飞项不做加权，
+  因为它们不是"风险偏高"，而是"这件事本身就不该在这个条件下发生"。
+rules:
+  - id: R-001
+    title: 不可逆操作且未提供回滚方案
+    dimension: rollback
+    score: 90
+    severity: critical
+    redline: true
+    when:
+      all:
+        - field: operation.irreversible
+          eq: true
+        - field: rollback.available
+          eq: false
+    why: 不可逆 + 不可回滚 = 只能靠运气。这类变更一旦命中问题，恢复手段只剩数据恢复，而数据恢复的时间通常远超变更窗口。
+    fix: 要么改成可逆方案（先加新、后切流、再下线），要么补齐备份与恢复演练记录并把窗口按恢复时长重新申报。
+
+  - id: R-002
+    title: 硬封网期内的高风险业务变更
+    dimension: timing
+    score: 88
+    severity: critical
+    redline: true
+    when:
+      all:
+        - field: window.freeze_level
+          eq: hard
+        - field: targets.max_criticality
+          in: [P0, P1]
+        - field: meta.type
+          ne: emergency
+    why: 硬封网期是为业务连续性设定的不可协商边界。此时对 P0/P1 目标做计划性变更，等于主动放弃这段保护期。
+    fix: 顺延到封网期结束后第一个低峰窗口。若确有必要，按紧急变更流程重报并附业务方书面同意。
+
+  - id: R-003
+    title: 同时操作多可用区主节点
+    dimension: blast
+    score: 85
+    severity: critical
+    redline: true
+    when:
+      all:
+        - field: targets.cross_az
+          eq: true
+        - field: targets.has_primary
+          eq: true
+    why: 同一变更内同时触碰多可用区主节点，会在窗口期内出现"无主可用"状态。任何一个环节卡住，故障域就从单可用区扩大到全站。
+    fix: 拆分为多次变更，每次只动一个可用区，并确认另一可用区在该窗口内独立承担全部流量。
+
+  - id: R-004
+    title: 数据面不可逆变更且无数据快照或影子表
+    dimension: data
+    score: 80
+    severity: critical
+    redline: true
+    when:
+      all:
+        - field: data.affects_data_plane
+          eq: true
+        - field: operation.irreversible
+          eq: true
+        - field: operation.data_snapshot
+          eq: false
+    why: 数据面不可逆变更（结构变更、批量改写、存储重组）一旦执行错误，无法通过回滚代码解决。缺快照等于缺最后一道保险。
+    fix: 变更前完成可验证的快照（并校验可恢复），或改用影子表 + 双写 + 切流的方式把不可逆降级为可逆。
+
+  - id: R-005
+    title: 特权账号操作、无可追溯授权、且操作不可逆
+    dimension: process
+    score: 85
+    severity: critical
+    redline: true
+    when:
+      all:
+        - field: operation.elevated_privilege
+          eq: true
+        - field: operation.privilege_justification
+          empty: true
+        - field: operation.irreversible
+          eq: true
+    why: 三个条件叠加时，事故既无法快速恢复，也无法事后追溯是谁在什么授权下执行的。这在监管场景下是不可接受的。
+    fix: 附上提权单号与有效期；把权限收敛到最小集账号；优先使用带审计的操作通道执行。

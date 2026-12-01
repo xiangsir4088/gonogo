@@ -1,0 +1,108 @@
+pack: rollback
+name: 可回滚与可验证
+description: >
+  这一包是整份预审里权重最高的部分。逻辑很简单：
+  能不能事后补救（回滚），以及怎么知道出事了（验证）。
+  这两个问题答不上来，其他写得再漂亮都只是装饰。
+rules:
+  - id: C6-001
+    title: 未提供回滚方案
+    dimension: rollback
+    score: 25
+    severity: critical
+    when:
+      field: rollback.available
+      eq: false
+    why: 没有回滚方案的变更，本质上是在赌"一次就成"。生产环境的期望值不允许这种赌。
+    fix: 写出回滚步骤、回滚前置条件、回滚后的验证方式与预估耗时。
+
+  - id: C6-002
+    title: 回滚需人工执行
+    dimension: rollback
+    score: 12
+    severity: high
+    when:
+      all:
+        - field: rollback.available
+          eq: true
+        - field: rollback.automated
+          eq: false
+    why: 人工回滚在压力下的执行速度与正确率都远低于脚本。事故当时的判断力是最不可靠的资源。
+    fix: 把回滚脚本化并预先演练；至少保证回滚步骤是"照抄执行"而非"现场推理"。
+
+  - id: C6-003
+    title: 未提供变更后验证手段
+    dimension: rollback
+    score: 15
+    severity: high
+    when:
+      field: verification.method
+      eq: none
+    why: 没有验证手段，就无法判断变更是否成功——"看起来正常"和"确实正常"是两件事。
+    fix: 定义变更后必须通过的验证项与阈值。
+
+  - id: C6-004
+    title: 验证手段为手工且不可量化
+    dimension: rollback
+    score: 8
+    severity: medium
+    when:
+      all:
+        - field: verification.method
+          eq: manual
+        - field: verification.quantifiable
+          eq: false
+    why: “检查一下没问题”不是验证。不可量化的验证无法在两个时点之间做对比，也就无法发现劣化。
+    fix: 把验证项写成可对比的指标与阈值（如 P99 响应时间、成功率、错误率、关键 SQL 执行计划）。
+
+  - id: C6-005
+    title: 未定义回滚触发条件
+    dimension: rollback
+    score: 12
+    severity: high
+    when:
+      field: rollback.trigger
+      empty: true
+    why: >
+      回滚触发条件必须在变更前定好。现场临时决定是否回滚，通常会把"再等五分钟看看"
+      拖成不可收拾的局面。
+    fix: 写明可量化的回滚触发阈值（指标 + 阈值 + 持续时间）与决策人。
+
+  - id: C6-006
+    title: 未评估回滚耗时
+    dimension: rollback
+    score: 8
+    severity: medium
+    when:
+      all:
+        - field: rollback.available
+          eq: true
+        - field: rollback.duration_min
+          empty: true
+    why: 回滚耗时是窗口预算里最容易被漏掉的一项，而它直接决定"最坏情况下能不能收得住"。
+    fix: 填写回滚预估耗时（含数据恢复时间）。
+
+  - id: C6-007
+    title: 涉及有状态数据但未说明一致性校验方式
+    dimension: data
+    score: 15
+    severity: high
+    when:
+      all:
+        - field: data.is_stateful
+          eq: true
+        - field: data.has_consistency_check
+          eq: false
+    why: 有状态变更之后，"数据对不对"比"服务起没起来"重要得多，且发现问题的时间往往滞后数小时到数天。
+    fix: 定义行数/校验和/抽样比对等一致性校验方式，并明确由谁在变更后多久内完成。
+
+  - id: C6-008
+    title: 变更方案中未列出具体执行步骤
+    dimension: process
+    score: 10
+    severity: medium
+    when:
+      field: operation.steps_count
+      lt: 1
+    why: 只有目标没有步骤的方案无法被复核，也无法被别人接替执行。
+    fix: 按可执行粒度写出步骤清单，每步标注预期结果与检查点。

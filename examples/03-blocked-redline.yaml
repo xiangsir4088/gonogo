@@ -1,0 +1,86 @@
+# 示例 3：命中禁飞项 —— 预期 BLOCK（拒绝受理）
+# 这份方案是真实世界里常见的形态："业务催得紧，方案写得糙，但因为事情重要所以默认会批"。
+# GoNoGo 的价值就在这里：把"因为重要所以放行"翻转成"因为重要所以更不该这么上"。
+#
+# 五个条件同时成立：
+#   ① 不可逆操作 + 无回滚方案        → R-001
+#   ② 国庆硬封网期内做 P0 计划性变更  → R-002
+#   ③ 同一次变更内触碰多可用区主节点  → R-003
+#   ④ 数据面不可逆变更且无快照        → R-004
+#   ⑤ 特权账号操作且无授权依据        → R-005
+meta:
+  id: CHG-2026-1002-0088
+  title: 核心账务库存储引擎替换（Oracle → 国产一体机）首个生产分区切换
+  type: normal
+  submitted_by: zhang.wei
+  implementer: li.ming
+  reviewer: wang.qiang
+  change_record_id: CHG-2026-1002-0088
+
+window:
+  start: "2026-10-02T01:00:00"
+  end: "2026-10-02T04:00:00"
+  declared_start: "2026-10-02T01:00:00"
+  declared_end: "2026-10-02T04:00:00"
+  timezone: Asia/Shanghai
+
+targets:
+  - name: ledger-db-primary-az1
+    kind: database
+    criticality: P0
+    role: primary
+    region: cn-north-1a
+  - name: ledger-db-primary-az2
+    kind: database
+    criticality: P0
+    role: primary
+    region: cn-north-1b
+
+deps:
+  - 账务核心
+  - 清算系统
+  - 风控引擎
+  - 对账平台
+
+blast:
+  declared: single-instance
+
+data:
+  volume_gb: 12000
+  is_stateful: true
+  affects_data_plane: true
+  has_consistency_check: false
+
+operation:
+  description: 将核心账务库从 Oracle Exadata 切换至国产一体机，本次执行首个生产分区的存储层替换与全量数据搬迁
+  steps:
+    - 停止账务交易入口
+    - 执行全量数据导出并搬迁至国产一体机
+    - 切换应用连接串
+    - 启动账务服务
+  irreversible: true
+  elevated_privilege: true
+  privilege_justification: ""
+  data_snapshot: false
+  estimated_min: 150
+
+verification:
+  method: manual
+  quantifiable: false
+  duration_min: 40
+  steps:
+    - 人工抽查交易流水
+
+rollback:
+  available: false
+  automated: false
+  duration_min: null
+  trigger: ""
+
+scheduling:
+  concurrent_changes:
+    - CHG-2026-1002-0090
+  backup_window_overlap: true
+  cross_team_dependency: true
+  cross_team_confirmed: false
+  team_available: false

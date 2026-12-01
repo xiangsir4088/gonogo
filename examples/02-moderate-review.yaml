@@ -1,0 +1,76 @@
+# 示例 2：中等风险 —— 预期 REVIEW（提交变更委员会评审）
+# 没有致命项，但有四个"会在压力下放大问题"的缺口：
+#   ① 无变更单号（不在变更日历内，无法做冲突检测）
+#   ② 复核人与实施人同一人（等于没有第二双眼睛）
+#   ③ 回滚需人工执行
+#   ④ 与同组件上的另一个变更排在同一窗口
+# 这类方案是最容易被"默认放行"的，也正是最该被拦下来评审的一类。
+meta:
+  id: CHG-2026-0918-0233
+  title: 支付网关应用版本发布（2.4.1 → 2.6.0，灰度 20%）
+  type: normal
+  submitted_by: ops.wang
+  implementer: ops.wang
+  reviewer: ops.wang
+  change_record_id: ""
+
+window:
+  start: "2026-09-18T23:00:00"
+  end: "2026-09-19T02:00:00"
+  declared_start: "2026-09-18T23:00:00"
+  declared_end: "2026-09-19T02:00:00"
+  timezone: Asia/Shanghai
+
+targets:
+  - name: pay-gw-app
+    kind: application
+    criticality: P1
+    role: standalone
+    region: cn-south-1a
+
+deps:
+  - 交易核心
+  - 风控引擎
+
+blast:
+  declared: single-service
+
+data:
+  volume_gb: 60
+  is_stateful: false
+  affects_data_plane: false
+  has_consistency_check: true
+
+operation:
+  description: 按 20% 灰度比例发布支付网关新版本，观察 30 分钟后决定是否全量
+  steps:
+    - 摘除 2 台节点并升级
+    - 回归支付主链路用例
+    - 放回节点，观察错误率与 P99
+    - 灰度比例提升至 20%
+  irreversible: false
+  elevated_privilege: false
+  data_snapshot: false
+  estimated_min: 80
+
+verification:
+  method: automated
+  quantifiable: true
+  duration_min: 20
+  steps:
+    - 支付成功率与基线对比
+    - 网关 P99 与基线对比
+
+rollback:
+  available: true
+  automated: false
+  duration_min: 30
+  trigger: 支付成功率低于 99.9% 或 P99 劣化超过 30%，人工执行版本回退
+
+scheduling:
+  concurrent_changes:
+    - CHG-2026-0918-0241
+  backup_window_overlap: false
+  cross_team_dependency: true
+  cross_team_confirmed: true
+  team_available: true

@@ -1,0 +1,74 @@
+pack: blast
+name: 作业半径一致性
+description: 检查"申报的影响范围"与"真实的爆炸半径"是否一致。不一致本身就是高风险信号。
+rules:
+  - id: C4-001
+    title: 申报影响范围小于实际作业范围
+    dimension: blast
+    score: 15
+    severity: high
+    when:
+      field: blast.mismatch
+      eq: true
+    why: >
+      申报"单实例"但实际涉及主库与多个依赖方，意味着审批人是按一个更小的风险标的做的决策。
+      这是变更管理里最隐蔽也最危险的一类偏差。
+    fix: 按最长影响链重新申报作业半径，并让审批人基于真实半径重新评估。
+
+  - id: C4-002
+    title: 变更跨可用区执行
+    dimension: blast
+    score: 10
+    severity: medium
+    when:
+      field: targets.cross_az
+      eq: true
+    why: 跨可用区操作扩大了故障域，且通常需要额外的网络与数据同步确认。
+    fix: 明确各可用区之间的数据同步方向与滞后容忍度，并确认在途数据有补偿手段。
+
+  - id: C4-003
+    title: 单窗口内作业目标超过 3 个
+    dimension: blast
+    score: 8
+    severity: medium
+    when:
+      field: targets.count
+      gt: 3
+    why: 批量作业的自由度太大，容易演变为"一把梭"。一旦中途失败，部分完成的中间态最难处理。
+    fix: 分批执行，每批之间插入验证点；或拆成多次变更。
+
+  - id: C4-004
+    title: 变更涉及主节点 / 主库
+    dimension: blast
+    score: 12
+    severity: high
+    when:
+      field: targets.has_primary
+      eq: true
+    why: 主节点的变更没有"另起一个副本先试"的空间，必须在窗口内一次做对。
+    fix: 评估能否先在副本上完整演练；确认备节点在窗口内可独立承载全部流量。
+
+  - id: C4-005
+    title: 单次变更混合多种组件类型
+    dimension: blast
+    score: 8
+    severity: low
+    when:
+      field: targets.kinds
+      gt: 1
+    why: 数据库 + 中间件 + 主机混合变更，意味着回滚要跨技术栈协调，回滚成功率的估算会显著下降。
+    fix: 按组件拆分变更，让每一类组件的回滚可以独立完成。
+
+  - id: C4-006
+    title: 变更影响有状态组件但未标注数据规模
+    dimension: data
+    score: 10
+    severity: medium
+    when:
+      all:
+        - field: data.is_stateful
+          eq: true
+        - field: data.volume_gb
+          empty: true
+    why: 没有数据规模就无法估算迁移/重组/解压耗时，也就无法判断窗口是否真的够用。
+    fix: 标注数据总量、增量速率与压缩比，用于重算停机预算。

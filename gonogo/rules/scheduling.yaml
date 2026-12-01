@@ -1,0 +1,52 @@
+pack: scheduling
+name: 调度与协同一致性
+description: >
+  检查这次变更与"同一时间在发生的其他事情"是否冲突。
+  大量事故不是单次变更做错了，而是多个正确的事同时发生。
+rules:
+  - id: C5-001
+    title: 与同组件/同依赖链上的其他变更冲突
+    dimension: scheduling
+    score: 18
+    severity: high
+    when:
+      field: scheduling.concurrent_changes
+      not_empty: true
+    why: 两个各自低风险的变更叠加在同一组件上，会互相掩盖症状——出了问题也分不清是谁引起的。
+    fix: 串行化，或在变更日历上互斥排期；确认后一个变更在前一个验证通过后才启动。
+
+  - id: C5-002
+    title: 变更窗口与备份 / 批处理窗口重叠
+    dimension: scheduling
+    score: 12
+    severity: medium
+    when:
+      field: scheduling.backup_window_overlap
+      eq: true
+    why: 备份或批处理正在读写同一批数据时执行变更，会同时拖慢两者，并让数据一致性更难判断。
+    fix: 调整窗口，或临时推迟批处理任务并记录对下游报表的影响。
+
+  - id: C5-003
+    title: 存在跨团队依赖但未确认协同
+    dimension: scheduling
+    score: 10
+    severity: medium
+    when:
+      all:
+        - field: scheduling.cross_team_dependency
+          eq: true
+        - field: scheduling.cross_team_confirmed
+          eq: false
+    why: 跨团队的"我以为他会配合"是变更窗口里最常见的失效模式。
+    fix: 取得对方书面确认（值班人、联系方式、配合时段），写入变更单。
+
+  - id: C5-004
+    title: 未确认窗口内有可用的处置人力
+    dimension: scheduling
+    score: 10
+    severity: medium
+    when:
+      field: scheduling.team_available
+      eq: false
+    why: 变更失败时的处置速度取决于当时有没有人。窗口内无人值守等于把回滚时间从分钟级拖到小时级。
+    fix: 确认实施人、复核人、业务方在窗口内均在岗，并互留应急联系方式。

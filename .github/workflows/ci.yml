@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    name: verify (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.11", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[yaml]"
+
+      - name: Verify (ruleset + tests + examples + rendering)
+        run: python verify.py
+
+      - name: Test without PyYAML (JSON rule path must still work)
+        run: |
+          python -m pip uninstall -y PyYAML
+          python -m unittest tests.test_ruleset.SyntheticRuleDir.test_json_rules_load_without_yaml -v
+
+  mcp-smoke:
+    name: MCP stdio smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -e ".[yaml]"
+      - name: Speak MCP over stdio
+        run: |
+          printf '%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list"}' \
+            | python -m gonogo.mcp_server \
+            | python -c "import sys,json;[print(json.loads(l)['id']) for l in sys.stdin if l.strip()]"
+          echo "MCP server responded to initialize + tools/list"

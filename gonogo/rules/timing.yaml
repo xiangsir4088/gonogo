@@ -1,0 +1,87 @@
+pack: timing
+name: 时间窗与封网一致性
+description: >
+  检查变更窗口本身是否成立：是否撞封网期、是否落在高峰、
+  窗口时长是否真的够用。这一包是"事前预审"最常抓到问题的地方。
+rules:
+  - id: C3-001
+    title: 变更窗口落在硬封网期内
+    dimension: timing
+    score: 30
+    severity: high
+    when:
+      field: window.freeze_level
+      eq: hard
+    why: 硬封网期是业务连续性要求下的不可协商边界，此时任何非紧急的生产操作都在与业务对赌。
+    fix: 顺延至封网期后的第一个低峰窗口；若必须执行，改走紧急变更并取得业务方书面同意。
+
+  - id: C3-002
+    title: 变更窗口落在软封网期内
+    dimension: timing
+    score: 15
+    severity: medium
+    when:
+      field: window.freeze_level
+      eq: soft
+    why: 软封网期允许低风险操作，但要求更高的审批层级与更严的回滚准备。
+    fix: 补齐回滚验证记录，并把审批层级提升一级。
+
+  - id: C3-003
+    title: 变更窗口落在业务高峰时段
+    dimension: timing
+    score: 12
+    severity: medium
+    when:
+      field: window.is_business_hours
+      eq: true
+    why: 高峰时段执行变更会同时放大影响面与止损难度——出问题时用户正在用，切换和回滚都要抢资源。
+    fix: 移到当日业务低谷窗口（通常为凌晨 00:00–06:00）。
+
+  - id: C3-004
+    title: 窗口时长不足以覆盖作业 + 回滚 + 验证
+    dimension: timing
+    score: 15
+    severity: high
+    when:
+      field: time.headroom_min
+      lt: 0
+    why: >
+      这是最常见的隐性风险：方案本身写得没问题，但"作业耗时 + 回滚耗时 + 验证耗时"
+      已经超出窗口。一旦触发回滚，就会在窗口外继续动生产数据。
+    fix: 延长窗口、拆分变更，或降低单次作业范围。绝不要在窗口边界上赌一把。
+
+  - id: C3-005
+    title: 窗口恢复余量偏紧（不足 30 分钟）
+    dimension: timing
+    score: 8
+    severity: low
+    when:
+      all:
+        - field: time.headroom_min
+          gte: 0
+        - field: time.headroom_min
+          lt: 30
+    why: 余量小于 30 分钟意味着任何一次意外重试都会直接顶到窗口边界。
+    fix: 至少留出作业时长的 50% 或 30 分钟（取大者）作为恢复余量。
+
+  - id: C3-006
+    title: 变更窗口跨越月结 / 季结等结算日
+    dimension: timing
+    score: 12
+    severity: medium
+    when:
+      field: window.crosses_period_end
+      eq: true
+    why: 结算日是数据一致性要求最高、批量任务最密集的时刻，此时变更会与结算任务争抢资源并放大数据风险。
+    fix: 避开结算日前后各一个工作日。
+
+  - id: C3-007
+    title: 实际执行时间未落在申报窗口内
+    dimension: timing
+    score: 20
+    severity: high
+    when:
+      field: window.matches_declared
+      eq: false
+    why: 申报窗口与实际窗口不一致，说明方案与审批对象不是同一件事——审批就失去了意义。
+    fix: 统一申报与执行时间；如需变更，重新走审批。
