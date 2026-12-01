@@ -82,5 +82,8 @@ jobs:
           # install the wheel only (adding "." would give pip two sources
           # of the same package); PyYAML covers the yaml extra
           .venv-smoke/bin/python -m pip install dist/*.whl PyYAML
-          .venv-smoke/bin/gonogo review examples/03-blocked-redline.yaml -f json > /dev/null
-          echo "wheel smoke OK"
+          # exit-code contract: 0 pass / 3 review / 4 escalate / 5 reject —
+          # this example is a deliberate redline, so contract exit 5 is success
+          .venv-smoke/bin/gonogo review examples/03-blocked-redline.yaml -f json > /dev/null \
+            && rc=0 || rc=$?
+          test "$rc" -eq 5
