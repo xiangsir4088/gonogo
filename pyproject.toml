@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "gonogo"
+name = "gonogox"
 version = "0.1.0"
 description = "生产变更起飞前检查单：用确定性规则给变更定级，LLM 只负责抽取与解释"
 readme = "README.md"

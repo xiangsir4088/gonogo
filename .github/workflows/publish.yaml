@@ -4,7 +4,7 @@
 # OpenID Connect. The publisher is configured once, by the account owner, at
 #   https://pypi.org/manage/account/publishing/
 # and must name THIS FILE, not the workflow's display name:
-#   PyPI Project Name : gonogo
+#   PyPI Project Name : gonogox
 #   Owner             : xiangsir4088
 #   Repository name   : gonogo
 #   Workflow name     : publish.yaml      <-- the file name, with the extension
