@@ -51,3 +51,27 @@ jobs:
             | python -m gonogo.mcp_server \
             | python -c "import sys,json;[print(json.loads(l)['id']) for l in sys.stdin if l.strip()]"
           echo "MCP server responded to initialize + tools/list"
+
+  package-smoke:
+    name: package smoke (wheel in clean venv)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Catches package-data mistakes (e.g. rules/*.yaml missing from the
+      # wheel) that an editable install hides.
+      - name: Build wheel
+        run: |
+          python -m pip install --upgrade build
+          python -m build --wheel
+
+      - name: Install wheel in a clean venv and run the CLI
+        run: |
+          python -m venv .venv-smoke
+          .venv-smoke/bin/python -m pip install --upgrade pip
+          .venv-smoke/bin/python -m pip install dist/*.whl ".[yaml]"
+          .venv-smoke/bin/gonogo review examples/03-blocked-redline.yaml -f json > /dev/null
+          echo "wheel smoke OK"
