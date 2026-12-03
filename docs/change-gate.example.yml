@@ -1,0 +1,40 @@
+# 变更门禁工作流示例 —— 默认关闭。
+#
+# 开启方式（团队自己决定，不替你开）：
+#   仓库 Settings → Secrets and variables → Actions → Variables 新建：
+#     GONOGO_GATE = on
+#   之后每次 PR 都会对 plans/ 下的变更方案跑预审，未放行即拦截合并。
+# 删除或改为 off 即关闭门禁，CI 其余步骤不受影响。
+#
+# 用法：把本文件复制为你仓库的 .github/workflows/change-gate.yml，
+# 并把 plans/ 换成你的变更方案目录。
+
+name: change-gate
+
+on:
+  pull_request:
+    paths:
+      - "plans/**"
+  workflow_dispatch: {}
+
+jobs:
+  gate:
+    # 默认关：仓库变量 GONOGO_GATE 必须显式设为 on
+    if: vars.GONOGO_GATE == 'on'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: GoNoGo 预审
+        uses: xiangsir4088/gonogo@main
+        # 稳定后可固定到版本 ref（如 @v1）
+        with:
+          plan: plans/my-change.yaml
+          # rules: ./my-rules   # 可选：自定义规则目录
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gonogo-report
+          path: gonogo-report.json

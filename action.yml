@@ -1,0 +1,89 @@
+name: 'GoNoGo Change Gate'
+description: >
+  生产变更起飞前检查单：用确定性规则引擎对变更方案预审，
+  按退出码拦截流水线（0=放行, 3=需评审, 4=需升级, 5=拒绝）。
+author: 'xiangsir4088'
+
+inputs:
+  plan:
+    description: '变更方案文件路径（YAML 或 JSON）'
+    required: true
+  rules:
+    description: '自定义规则目录（可选，默认用内置规则集）'
+    required: false
+    default: ''
+  python-version:
+    description: 'Python 版本'
+    required: false
+    default: '3.12'
+  fail-on-breach:
+    description: '未放行（exit 3/4/5）时是否使步骤失败；设为 false 则只产出报告不拦截'
+    required: false
+    default: 'true'
+
+outputs:
+  report_path:
+    description: '预审报告（JSON）路径，供后续步骤读取'
+    value: gonogo-report.json
+
+runs:
+  using: 'composite'
+  steps:
+    - name: 安装 gonogox
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install --index-url https://pypi.org/simple --no-cache-dir "gonogox[yaml]"
+
+    - name: 预审变更方案
+      id: review
+      shell: bash
+      run: |
+        RULES_ARG=""
+        if [ -n "${{ inputs.rules }}" ]; then
+          RULES_ARG="--rules ${{ inputs.rules }}"
+        fi
+
+        set +e
+        gonogo $RULES_ARG review "${{ inputs.plan }}" -f json -o gonogo-report.json
+        CODE=$?
+        set -e
+
+        cat gonogo-report.json
+
+        case $CODE in
+          0) echo "verdict=APPROVE" >> "$GITHUB_OUTPUT" ;;
+          3) echo "verdict=REVIEW"  >> "$GITHUB_OUTPUT" ;;
+          4) echo "verdict=ESCALATE" >> "$GITHUB_OUTPUT" ;;
+          5) echo "verdict=BLOCK"   >> "$GITHUB_OUTPUT" ;;
+          *) echo "verdict=ERROR"   >> "$GITHUB_OUTPUT" ;;
+        esac
+        echo "code=$CODE" >> "$GITHUB_OUTPUT"
+
+    - name: 门禁判定
+      shell: bash
+      env:
+        CODE: ${{ steps.review.outputs.code }}
+        VERDICT: ${{ steps.review.outputs.verdict }}
+        FAIL_ON_BREACH: ${{ inputs.fail-on-breach }}
+        PLAN: ${{ inputs.plan }}
+      run: |
+        echo "GoNoGo 门禁结论: ${VERDICT} (exit=${CODE})"
+        case $CODE in
+          0)
+            echo "变更预审通过，可按现有审批流执行。"
+            exit 0
+            ;;
+          3|4|5)
+            if [ "$FAIL_ON_BREACH" != "true" ]; then
+              echo "::warning file=${PLAN}::变更预审未放行（${VERDICT}），fail-on-breach=false 仅告警不拦截。命中项见 gonogo-report.json。"
+              exit 0
+            fi
+            echo "::error file=${PLAN}::变更预审未放行（${VERDICT}）。命中项与整改建议见 gonogo-report.json，或本地运行 gonogo review ${PLAN} 查看完整报告。"
+            exit 1
+            ;;
+          *)
+            echo "::error::预审执行失败（exit=${CODE}，2=输入错误）。请检查变更方案文件路径与格式。"
+            exit 1
+            ;;
+        esac
