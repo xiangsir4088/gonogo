@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>变更预审报告 · CHG-2026-1002-0088</title>
+<style>
+  :root {
+    --ink:#2C2C2A; --muted:#888780; --line:#E4E2DA; --surface:#FFFFFF; --page:#F7F6F2;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--page); color:var(--ink);
+    font:14px/1.7 -apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif; }
+  .wrap { max-width:880px; margin:0 auto; padding:40px 24px 64px; }
+  .doc { background:var(--surface); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .doc-head { padding:28px 32px; border-bottom:1px solid var(--line); }
+  .eyebrow { font-size:12px; letter-spacing:.08em; color:var(--muted); text-transform:uppercase; }
+  h1 { font-size:21px; font-weight:600; margin:6px 0 10px; line-height:1.4; }
+  .head-meta { display:flex; flex-wrap:wrap; gap:6px 18px; font-size:12px; color:var(--muted); }
+  .verdict { padding:28px 32px; background:#FCEBEB; border-bottom:1px solid #F09595; }
+  .verdict-top { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .verdict-label { font-size:24px; font-weight:600; color:#A32D2D; }
+  .verdict-score { font-size:13px; color:#A32D2D; opacity:.85; }
+  .verdict-action { margin:12px 0 0; font-size:13.5px; color:#A32D2D; max-width:70ch; }
+  section { padding:24px 32px; border-bottom:1px solid var(--line); }
+  section:last-of-type { border-bottom:0; }
+  h2 { font-size:13px; font-weight:600; letter-spacing:.04em; color:var(--muted);
+    text-transform:uppercase; margin:0 0 16px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  td { padding:7px 0; border-bottom:1px dashed var(--line); vertical-align:top; }
+  tr:last-child td { border-bottom:0; }
+  td.k { color:var(--muted); width:58%; }
+  td.v { text-align:right; font-variant-numeric:tabular-nums; font-weight:500; }
+  td.v.warn { color:#A32D2D; }
+  .dim { margin-bottom:14px; }
+  .dim-head { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:5px; }
+  .dim-sc { color:var(--muted); font-variant-numeric:tabular-nums; }
+  .bar { height:6px; background:#EDEBE4; border-radius:3px; overflow:hidden; }
+  .bar i { display:block; height:100%; background:#534AB7; border-radius:3px; }
+  .finding { border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin-bottom:12px; }
+  .finding.redline { border-color:#F09595; background:#FFFBFB; }
+  .finding header { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:10px; }
+  .finding h3 { font-size:14px; font-weight:600; margin:0; flex:1 1 auto; }
+  .finding code { font-size:11.5px; color:var(--muted); background:#F1EFE8; padding:2px 7px; border-radius:5px; }
+  .badge { font-size:11.5px; padding:2px 8px; border-radius:5px; }
+  .badge.redline { color:#A32D2D; background:#FCEBEB; }
+  .dim-tag { font-size:11.5px; color:var(--muted); }
+  .score { margin-left:auto; font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; color:#534AB7; }
+  .finding p { margin:8px 0 0; font-size:13px; color:#444441; }
+  .finding p b { display:block; font-size:11.5px; color:var(--muted); font-weight:500; margin-bottom:2px; }
+  .finding p.evidence { font-family:ui-monospace,Consolas,monospace; font-size:12.5px; color:#2C2C2A; }
+  .finding p.fix { background:#F5F4EF; border-radius:8px; padding:10px 12px; }
+  .missing { display:flex; flex-wrap:wrap; gap:8px; }
+  .missing code { font-size:12px; background:#F1EFE8; padding:4px 9px; border-radius:6px; color:#5F5E5A; }
+  .muted { color:var(--muted); font-size:13px; margin:0; }
+  footer { padding:20px 32px; background:#FAF9F5; font-size:12px; color:var(--muted); line-height:1.8; }
+  @media (max-width:720px) { .cols { grid-template-columns:1fr; gap:20px; } .wrap { padding:20px 12px 40px; } }
+  @media print { body { background:#fff; } .doc { border:0; } .wrap { padding:0; max-width:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="doc">
+    <div class="doc-head">
+      <div class="eyebrow">GoNoGo · 变更起飞前检查单</div>
+      <h1>核心账务库存储引擎替换（Oracle → 国产一体机）首个生产分区切换</h1>
+      <div class="head-meta">
+        <span>变更单 CHG-2026-1002-0088</span>
+        <span>计划性变更</span>
+        <span>规则集 v0.1.0</span>
+        <span>评估 36 条规则 · 命中 19 条</span>
+      </div>
+    </div>
+
+    <div class="verdict">
+      <div class="verdict-top">
+        <span class="verdict-label">拒绝受理，需重新设计</span>
+        <span class="verdict-score">风险分 100 / 100　·　命中禁飞项</span>
+      </div>
+      <p class="verdict-action">不予受理。请按命中项的整改建议重新设计方案后再次提交。</p>
+    </div>
+
+    <section>
+      <h2>关键推演</h2>
+      <div class="cols">
+        <table><tr><td class="k">申报窗口时长</td><td class="v ">180 分钟</td></tr><tr><td class="k">作业 + 回滚 + 验证总耗时</td><td class="v ">190 分钟</td></tr><tr><td class="k">窗口恢复余量</td><td class="v warn">-10 分钟</td></tr><tr><td class="k">封网期命中</td><td class="v warn">硬封网（国庆封网期）</td></tr><tr><td class="k">作业目标数</td><td class="v ">2</td></tr><tr><td class="k">申报影响范围</td><td class="v ">single-instance</td></tr></table>
+        <div><div class="dim"><div class="dim-head"><span>可回滚与可验证</span><span class="dim-sc">25</span></div><div class="bar"><i style="width:100%"></i></div></div><div class="dim"><div class="dim-head"><span>时间窗与封网</span><span class="dim-sc">20</span></div><div class="bar"><i style="width:80%"></i></div></div><div class="dim"><div class="dim-head"><span>作业半径</span><span class="dim-sc">20</span></div><div class="bar"><i style="width:80%"></i></div></div><div class="dim"><div class="dim-head"><span>数据面风险</span><span class="dim-sc">20</span></div><div class="bar"><i style="width:80%"></i></div></div><div class="dim"><div class="dim-head"><span>流程与权限一致性</span><span class="dim-sc">15</span></div><div class="bar"><i style="width:60%"></i></div></div><div class="dim"><div class="dim-head"><span>调度与协同</span><span class="dim-sc">15</span></div><div class="bar"><i style="width:60%"></i></div></div></div>
+      </div>
+    </section>
+
+    
+
+    <section>
+      <h2>命中明细（19 条）</h2>
+      <article class="finding redline"><header><code>R-001</code><h3>不可逆操作且未提供回滚方案</h3><div class="meta"><span class="badge redline">禁飞项</span><span class="dim-tag">可回滚与可验证</span><span class="score">+90</span></div></header><p class="evidence"><b>证据</b>operation.irreversible = True ；rollback.available = False</p><p><b>为什么算风险</b>不可逆 + 不可回滚 = 只能靠运气。这类变更一旦命中问题，恢复手段只剩数据恢复，而数据恢复的时间通常远超变更窗口。</p><p class="fix"><b>整改建议</b>要么改成可逆方案（先加新、后切流、再下线），要么补齐备份与恢复演练记录并把窗口按恢复时长重新申报。</p></article><article class="finding redline"><header><code>R-002</code><h3>硬封网期内的高风险业务变更</h3><div class="meta"><span class="badge redline">禁飞项</span><span class="dim-tag">时间窗与封网</span><span class="score">+88</span></div></header><p class="evidence"><b>证据</b>window.freeze_level = hard ；targets.max_criticality = P0 ；meta.type = normal</p><p><b>为什么算风险</b>硬封网期是为业务连续性设定的不可协商边界。此时对 P0/P1 目标做计划性变更，等于主动放弃这段保护期。</p><p class="fix"><b>整改建议</b>顺延到封网期结束后第一个低峰窗口。若确有必要，按紧急变更流程重报并附业务方书面同意。</p></article><article class="finding redline"><header><code>R-003</code><h3>同时操作多可用区主节点</h3><div class="meta"><span class="badge redline">禁飞项</span><span class="dim-tag">作业半径</span><span class="score">+85</span></div></header><p class="evidence"><b>证据</b>targets.cross_az = True ；targets.has_primary = True</p><p><b>为什么算风险</b>同一变更内同时触碰多可用区主节点，会在窗口期内出现&quot;无主可用&quot;状态。任何一个环节卡住，故障域就从单可用区扩大到全站。</p><p class="fix"><b>整改建议</b>拆分为多次变更，每次只动一个可用区，并确认另一可用区在该窗口内独立承担全部流量。</p></article><article class="finding redline"><header><code>R-005</code><h3>特权账号操作、无可追溯授权、且操作不可逆</h3><div class="meta"><span class="badge redline">禁飞项</span><span class="dim-tag">流程与权限一致性</span><span class="score">+85</span></div></header><p class="evidence"><b>证据</b>operation.elevated_privilege = True ；operation.privilege_justification =  ；operation.irreversible = True</p><p><b>为什么算风险</b>三个条件叠加时，事故既无法快速恢复，也无法事后追溯是谁在什么授权下执行的。这在监管场景下是不可接受的。</p><p class="fix"><b>整改建议</b>附上提权单号与有效期；把权限收敛到最小集账号；优先使用带审计的操作通道执行。</p></article><article class="finding redline"><header><code>R-004</code><h3>数据面不可逆变更且无数据快照或影子表</h3><div class="meta"><span class="badge redline">禁飞项</span><span class="dim-tag">数据面风险</span><span class="score">+80</span></div></header><p class="evidence"><b>证据</b>data.affects_data_plane = True ；operation.irreversible = True ；operation.data_snapshot = False</p><p><b>为什么算风险</b>数据面不可逆变更（结构变更、批量改写、存储重组）一旦执行错误，无法通过回滚代码解决。缺快照等于缺最后一道保险。</p><p class="fix"><b>整改建议</b>变更前完成可验证的快照（并校验可恢复），或改用影子表 + 双写 + 切流的方式把不可逆降级为可逆。</p></article><article class="finding"><header><code>C3-001</code><h3>变更窗口落在硬封网期内</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">时间窗与封网</span><span class="score">+30</span></div></header><p class="evidence"><b>证据</b>window.freeze_level = hard</p><p><b>为什么算风险</b>硬封网期是业务连续性要求下的不可协商边界，此时任何非紧急的生产操作都在与业务对赌。</p><p class="fix"><b>整改建议</b>顺延至封网期后的第一个低峰窗口；若必须执行，改走紧急变更并取得业务方书面同意。</p></article><article class="finding"><header><code>C6-001</code><h3>未提供回滚方案</h3><div class="meta"><span class="badge" style="color:#A32D2D;background:#FCEBEB">严重</span><span class="dim-tag">可回滚与可验证</span><span class="score">+25</span></div></header><p class="evidence"><b>证据</b>rollback.available = False</p><p><b>为什么算风险</b>没有回滚方案的变更，本质上是在赌&quot;一次就成&quot;。生产环境的期望值不允许这种赌。</p><p class="fix"><b>整改建议</b>写出回滚步骤、回滚前置条件、回滚后的验证方式与预估耗时。</p></article><article class="finding"><header><code>C5-001</code><h3>与同组件/同依赖链上的其他变更冲突</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">调度与协同</span><span class="score">+18</span></div></header><p class="evidence"><b>证据</b>scheduling.concurrent_changes = [&#x27;CHG-2026-1002-0090&#x27;]</p><p><b>为什么算风险</b>两个各自低风险的变更叠加在同一组件上，会互相掩盖症状——出了问题也分不清是谁引起的。</p><p class="fix"><b>整改建议</b>串行化，或在变更日历上互斥排期；确认后一个变更在前一个验证通过后才启动。</p></article><article class="finding"><header><code>C3-004</code><h3>窗口时长不足以覆盖作业 + 回滚 + 验证</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">时间窗与封网</span><span class="score">+15</span></div></header><p class="evidence"><b>证据</b>time.headroom_min = -10</p><p><b>为什么算风险</b>这是最常见的隐性风险：方案本身写得没问题，但&quot;作业耗时 + 回滚耗时 + 验证耗时&quot; 已经超出窗口。一旦触发回滚，就会在窗口外继续动生产数据。</p><p class="fix"><b>整改建议</b>延长窗口、拆分变更，或降低单次作业范围。绝不要在窗口边界上赌一把。</p></article><article class="finding"><header><code>C4-001</code><h3>申报影响范围小于实际作业范围</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">作业半径</span><span class="score">+15</span></div></header><p class="evidence"><b>证据</b>blast.mismatch = True</p><p><b>为什么算风险</b>申报&quot;单实例&quot;但实际涉及主库与多个依赖方，意味着审批人是按一个更小的风险标的做的决策。 这是变更管理里最隐蔽也最危险的一类偏差。</p><p class="fix"><b>整改建议</b>按最长影响链重新申报作业半径，并让审批人基于真实半径重新评估。</p></article><article class="finding"><header><code>C6-007</code><h3>涉及有状态数据但未说明一致性校验方式</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">数据面风险</span><span class="score">+15</span></div></header><p class="evidence"><b>证据</b>data.is_stateful = True ；data.has_consistency_check = False</p><p><b>为什么算风险</b>有状态变更之后，&quot;数据对不对&quot;比&quot;服务起没起来&quot;重要得多，且发现问题的时间往往滞后数小时到数天。</p><p class="fix"><b>整改建议</b>定义行数/校验和/抽样比对等一致性校验方式，并明确由谁在变更后多久内完成。</p></article><article class="finding"><header><code>C1-004</code><h3>使用特权账号但无提权依据</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">流程与权限一致性</span><span class="score">+12</span></div></header><p class="evidence"><b>证据</b>operation.elevated_privilege = True ；operation.privilege_justification = </p><p><b>为什么算风险</b>特权账号（root / DBA / 域管）的使用必须有可追溯的授权来源，否则权限边界形同虚设。</p><p class="fix"><b>整改建议</b>附上提权单号与有效期；或改用最小权限账号完成同一操作。</p></article><article class="finding"><header><code>C4-004</code><h3>变更涉及主节点 / 主库</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">作业半径</span><span class="score">+12</span></div></header><p class="evidence"><b>证据</b>targets.has_primary = True</p><p><b>为什么算风险</b>主节点的变更没有&quot;另起一个副本先试&quot;的空间，必须在窗口内一次做对。</p><p class="fix"><b>整改建议</b>评估能否先在副本上完整演练；确认备节点在窗口内可独立承载全部流量。</p></article><article class="finding"><header><code>C5-002</code><h3>变更窗口与备份 / 批处理窗口重叠</h3><div class="meta"><span class="badge" style="color:#185FA5;background:#E6F1FB">中</span><span class="dim-tag">调度与协同</span><span class="score">+12</span></div></header><p class="evidence"><b>证据</b>scheduling.backup_window_overlap = True</p><p><b>为什么算风险</b>备份或批处理正在读写同一批数据时执行变更，会同时拖慢两者，并让数据一致性更难判断。</p><p class="fix"><b>整改建议</b>调整窗口，或临时推迟批处理任务并记录对下游报表的影响。</p></article><article class="finding"><header><code>C6-005</code><h3>未定义回滚触发条件</h3><div class="meta"><span class="badge" style="color:#854F0B;background:#FAEEDA">高</span><span class="dim-tag">可回滚与可验证</span><span class="score">+12</span></div></header><p class="evidence"><b>证据</b>rollback.trigger = </p><p><b>为什么算风险</b>回滚触发条件必须在变更前定好。现场临时决定是否回滚，通常会把&quot;再等五分钟看看&quot; 拖成不可收拾的局面。</p><p class="fix"><b>整改建议</b>写明可量化的回滚触发阈值（指标 + 阈值 + 持续时间）与决策人。</p></article><article class="finding"><header><code>C4-002</code><h3>变更跨可用区执行</h3><div class="meta"><span class="badge" style="color:#185FA5;background:#E6F1FB">中</span><span class="dim-tag">作业半径</span><span class="score">+10</span></div></header><p class="evidence"><b>证据</b>targets.cross_az = True</p><p><b>为什么算风险</b>跨可用区操作扩大了故障域，且通常需要额外的网络与数据同步确认。</p><p class="fix"><b>整改建议</b>明确各可用区之间的数据同步方向与滞后容忍度，并确认在途数据有补偿手段。</p></article><article class="finding"><header><code>C5-003</code><h3>存在跨团队依赖但未确认协同</h3><div class="meta"><span class="badge" style="color:#185FA5;background:#E6F1FB">中</span><span class="dim-tag">调度与协同</span><span class="score">+10</span></div></header><p class="evidence"><b>证据</b>scheduling.cross_team_dependency = True ；scheduling.cross_team_confirmed = False</p><p><b>为什么算风险</b>跨团队的&quot;我以为他会配合&quot;是变更窗口里最常见的失效模式。</p><p class="fix"><b>整改建议</b>取得对方书面确认（值班人、联系方式、配合时段），写入变更单。</p></article><article class="finding"><header><code>C5-004</code><h3>未确认窗口内有可用的处置人力</h3><div class="meta"><span class="badge" style="color:#185FA5;background:#E6F1FB">中</span><span class="dim-tag">调度与协同</span><span class="score">+10</span></div></header><p class="evidence"><b>证据</b>scheduling.team_available = False</p><p><b>为什么算风险</b>变更失败时的处置速度取决于当时有没有人。窗口内无人值守等于把回滚时间从分钟级拖到小时级。</p><p class="fix"><b>整改建议</b>确认实施人、复核人、业务方在窗口内均在岗，并互留应急联系方式。</p></article><article class="finding"><header><code>C6-004</code><h3>验证手段为手工且不可量化</h3><div class="meta"><span class="badge" style="color:#185FA5;background:#E6F1FB">中</span><span class="dim-tag">可回滚与可验证</span><span class="score">+8</span></div></header><p class="evidence"><b>证据</b>verification.method = manual ；verification.quantifiable = False</p><p><b>为什么算风险</b>“检查一下没问题”不是验证。不可量化的验证无法在两个时点之间做对比，也就无法发现劣化。</p><p class="fix"><b>整改建议</b>把验证项写成可对比的指标与阈值（如 P99 响应时间、成功率、错误率、关键 SQL 执行计划）。</p></article>
+    </section>
+
+    <footer>
+      本报告由 GoNoGo 规则引擎生成，用于变更评审的决策支持，不替代变更委员会的审批判断。
+      所有定级均由确定性规则给出，可复现、可审计、可申诉；语言模型仅参与字段抽取与原因解释，不参与定级。
+    </footer>
+  </div>
+</div>
+</body>
+</html>
